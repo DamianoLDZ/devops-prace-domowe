@@ -1,0 +1,17 @@
+[Unit]
+Description=Patroni PostgreSQL node %i
+After=network.target etcd.service
+Requires=etcd.service
+
+[Service]
+Type=notify
+User=postgres
+Group=postgres
+ExecStart=/usr/bin/patroni /etc/patroni/nodes/node%i.yml
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=process
+TimeoutSec=30
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

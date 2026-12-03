@@ -1,0 +1,57 @@
+scope: sklep-ha
+namespace: /service/
+name: node2
+
+restapi:
+  listen: 127.0.0.1:8009
+  connect_address: 127.0.0.1:8009
+
+etcd3:
+  hosts: 127.0.0.1:2379
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        wal_level: replica
+        hot_standby: "on"
+        max_wal_senders: 10
+        max_replication_slots: 10
+        wal_log_hints: "on"
+
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+
+  users:
+    replicator:
+      password: "CHANGE_ME_REPLICATION"
+      options:
+        - replication
+    admin:
+      password: "CHANGE_ME_ADMIN"
+      options:
+        - createrole
+        - createdb
+
+postgresql:
+  listen: 127.0.0.1:5434
+  connect_address: 127.0.0.1:5434
+  data_dir: /var/lib/postgresql/patroni/node2
+  bin_dir: /usr/lib/postgresql/18/bin
+  pgpass: /var/lib/postgresql/.pgpass
+  authentication:
+    superuser:
+      username: postgres
+      password: "CHANGE_ME_ADMIN"
+    replication:
+      username: replicator
+      password: "CHANGE_ME_REPLICATION"
+  parameters:
+    unix_socket_directories: '/var/run/postgresql'

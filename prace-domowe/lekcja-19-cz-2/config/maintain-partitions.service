@@ -1,0 +1,7 @@
+[Unit]
+Description=Maintain PostgreSQL event partitions
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/damian/devops-prace-domowe/prace-domowe/lekcja-19-cz-2/scripts/maintain_partitions.sh
