@@ -1,0 +1,11 @@
+---
+- name: Generate application configuration
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Generate application configuration file
+      ansible.builtin.template:
+        src: templates/app.conf.j2
+        dest: "/tmp/{{ inventory_hostname }}.conf"
+        mode: '0644'

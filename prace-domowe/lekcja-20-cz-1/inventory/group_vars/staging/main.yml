@@ -1,0 +1,4 @@
+---
+app_workers: 4
+log_level: info
+app_domain: staging.example.local

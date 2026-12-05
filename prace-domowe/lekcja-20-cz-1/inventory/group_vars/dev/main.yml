@@ -1,0 +1,4 @@
+---
+app_workers: 2
+log_level: debug
+app_domain: dev.example.local

@@ -1,0 +1,9 @@
+
+# Raport floty serwerów
+
+| Host | Adres IP | Dystrybucja | Wersja | Liczba rdzeni | Pamięć RAM (MB) | Grupy |
+|---|---|---|---|---:|---:|---|
+{% for host in groups['all'] %}
+| {{ host }} | {{ hostvars[host].ansible_facts.default_ipv4.address | default(hostvars[host].ansible_facts.all_ipv4_addresses | default(['brak danych']) | first) }} | {{ hostvars[host].ansible_facts.distribution | default('brak danych') }} | {{ hostvars[host].ansible_facts.distribution_version | default('brak danych') }} | {{ hostvars[host].ansible_facts.processor_nproc | default(hostvars[host].ansible_facts.processor_vcpus | default('brak danych')) }} | {{ hostvars[host].ansible_facts.memtotal_mb | default('brak danych') }} | {{ hostvars[host].group_names | join(', ') }} |
+{% endfor %}
+

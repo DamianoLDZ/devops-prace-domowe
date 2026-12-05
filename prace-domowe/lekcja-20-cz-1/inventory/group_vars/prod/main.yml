@@ -1,0 +1,4 @@
+---
+app_workers: 8
+log_level: warning
+app_domain: example.com

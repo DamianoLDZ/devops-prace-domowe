@@ -1,0 +1,75 @@
+---
+- name: System hardening
+  hosts: servers
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - vim
+          - curl
+          - sudo
+          - openssh-server
+          - unattended-upgrades
+        state: present
+        update_cache: true
+
+    - name: Set timezone
+      community.general.timezone:
+        name: Europe/Warsaw
+
+    - name: Create administrative user
+      ansible.builtin.user:
+        name: damian
+        groups: sudo
+        append: true
+        create_home: true
+        shell: /bin/bash
+        state: present
+
+    - name: Install SSH public key for administrative user
+      ansible.posix.authorized_key:
+        user: damian
+        key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_ed25519.pub') }}"
+        state: present
+
+    - name: Disable root SSH login
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^\s*#?\s*PermitRootLogin\s+'
+        line: 'PermitRootLogin no'
+        validate: 'sshd -t -f %s'
+      notify: Reload SSH
+
+    - name: Disable SSH password authentication
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^\s*#?\s*PasswordAuthentication\s+'
+        line: 'PasswordAuthentication no'
+        validate: 'sshd -t -f %s'
+      notify: Reload SSH
+
+    - name: Set maximum SSH authentication attempts
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^\s*#?\s*MaxAuthTries\s+'
+        line: 'MaxAuthTries 3'
+        validate: 'sshd -t -f %s'
+      notify: Reload SSH
+
+    - name: Enable automatic security updates
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        owner: root
+        group: root
+        mode: '0644'
+
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
